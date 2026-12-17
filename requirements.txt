@@ -1,0 +1,12 @@
+numpy
+pandas
+pillow
+matplotlib
+scikit-learn
+scipy
+tqdm
+pyyaml
+pytest
+gymnasium[classic-control]
+torch
+torchvision

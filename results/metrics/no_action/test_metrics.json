@@ -1,0 +1,125 @@
+{
+  "run": "no_action",
+  "split": "test",
+  "checkpoint": "D:\\visual_world_model_jepa\\visual_world_model_jepa\\checkpoints\\no_action\\best_model.pt",
+  "checkpoint_sha256": "e03d12fae494330bab770e95a745e974011c1976e624bcba214857d58ed3ba8c",
+  "epoch_of_checkpoint": 15,
+  "params": {
+    "trainable": 954784,
+    "encoder": 789920,
+    "predictor": 164864,
+    "total_incl_ema_target": 1744704
+  },
+  "latency": {
+    "batch_1": {
+      "ms_mean": 5.3046980005456135,
+      "ms_std": 1.0255941172814524,
+      "warmup": 10,
+      "reps": 50
+    },
+    "batch_32": {
+      "ms_mean": 65.93821400194429,
+      "ms_std": 8.064641216175632,
+      "warmup": 10,
+      "reps": 50
+    },
+    "hardware": "CPU",
+    "rollout_K": 5
+  },
+  "variance_scale_fit_on_val": {
+    "1": 0.5055615901947021,
+    "3": 0.871025025844574,
+    "5": 1.1554571390151978,
+    "10": 16.894853591918945
+  },
+  "horizon_metrics": [
+    {
+      "run": "no_action",
+      "horizon": 1,
+      "n_windows": 4324,
+      "latent_mse": 0.001218463177792728,
+      "latent_mae": 0.01660335436463356,
+      "cosine": 0.9988762140274048,
+      "nmse": 0.002172098670654315,
+      "persistence_mse": 0.05070117861032486,
+      "persistence_nmse": 0.0903826760358838,
+      "nll": -3.4894306659698486,
+      "nll_scaled": -3.586377630207271,
+      "spearman_unc_err": 0.5595396028093087,
+      "pearson_unc_err": 0.7216193675994873,
+      "var_ratio": 0.4991738498210907,
+      "mean_pred_var": 0.0015933496179059148,
+      "calibration_gap": 0.31872222891707036
+    },
+    {
+      "run": "no_action",
+      "horizon": 3,
+      "n_windows": 4324,
+      "latent_mse": 0.006687624379992485,
+      "latent_mae": 0.039779361337423325,
+      "cosine": 0.9934906363487244,
+      "nmse": 0.011929083097733337,
+      "persistence_mse": 0.3486133813858032,
+      "persistence_nmse": 0.6218408450053715,
+      "nll": -2.855962038040161,
+      "nll_scaled": -2.859789842010071,
+      "spearman_unc_err": 0.6748302479281775,
+      "pearson_unc_err": 0.654370903968811,
+      "var_ratio": 0.8808422684669495,
+      "mean_pred_var": 0.006292400415986776,
+      "calibration_gap": 0.11808574938227098
+    },
+    {
+      "run": "no_action",
+      "horizon": 5,
+      "n_windows": 4324,
+      "latent_mse": 0.01738084852695465,
+      "latent_mae": 0.06996504962444305,
+      "cosine": 0.982417106628418,
+      "nmse": 0.03111793853139168,
+      "persistence_mse": 0.6980947256088257,
+      "persistence_nmse": 1.2498393692859813,
+      "nll": -2.3075942993164062,
+      "nll_scaled": -2.3201011553624946,
+      "spearman_unc_err": 0.6718526726613597,
+      "pearson_unc_err": 0.4879595637321472,
+      "var_ratio": 1.259905219078064,
+      "mean_pred_var": 0.014943601563572884,
+      "calibration_gap": 0.25176444575936224
+    },
+    {
+      "run": "no_action",
+      "horizon": 10,
+      "n_windows": 4324,
+      "latent_mse": 0.0939851850271225,
+      "latent_mae": 0.17032930254936218,
+      "cosine": 0.9072455763816833,
+      "nmse": 0.1693333079174386,
+      "persistence_mse": 1.0972641706466675,
+      "persistence_nmse": 1.9769431918580085,
+      "nll": 4.439355373382568,
+      "nll_scaled": -0.7042870342867696,
+      "spearman_unc_err": 0.4201679025434716,
+      "pearson_unc_err": 0.34516939520835876,
+      "var_ratio": 13.939358711242676,
+      "mean_pred_var": 0.039812784641981125,
+      "calibration_gap": 1.0672233086186758
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+    "torch": "2.15.0+cpu",
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "cuda_available": false,
+    "cuda_version": null,
+    "git_commit": null,
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "pillow": "13.0.0",
+    "matplotlib": "3.11.2"
+  }
+}

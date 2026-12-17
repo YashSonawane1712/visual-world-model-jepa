@@ -1,0 +1,3 @@
+base: default.yaml
+run_name: no_var_reg
+train: {use_var_reg: false}

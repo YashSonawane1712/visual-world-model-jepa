@@ -1,0 +1,3 @@
+base: default.yaml
+run_name: one_step
+train: {horizon_K: 1}

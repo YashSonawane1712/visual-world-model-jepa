@@ -1,0 +1,4 @@
+# Optional variant C: ViT + small diagonal state-space temporal block (pure PyTorch, S4D-style).
+base: default.yaml
+run_name: vit_ssm
+model: {encoder: vit_ssm}

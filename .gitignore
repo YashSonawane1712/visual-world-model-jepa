@@ -1,0 +1,18 @@
+# environments / caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# generated simulator data (fully reproducible from seed 42 with scripts/01_collect_data.py)
+data/raw/*.npz
+data_*/
+
+# model weights (large; reproduce with scripts/03_train.py or attach to a GitHub Release)
+*.pt
+*.tmp
+
+# throw-away smoke-test outputs
+checkpoints_smoke/
+logs_smoke/
+results_smoke/

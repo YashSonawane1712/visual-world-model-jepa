@@ -1,0 +1,7 @@
+# Tiny configuration used ONLY to prove the pipeline runs end-to-end. Not for results.
+base: default.yaml
+run_name: smoke
+paths: {data_dir: data_smoke, ckpt_dir: checkpoints_smoke, log_dir: logs_smoke, results_dir: results_smoke}
+data: {n_episodes: 8, max_steps: 40}
+train: {epochs: 2, batch_size: 16, max_steps_per_epoch: 15, progress: false, patience: 3}
+eval: {batch_size: 32, latency: {batch_sizes: [1, 8], warmup: 2, reps: 5}}

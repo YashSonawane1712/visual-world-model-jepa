@@ -1,0 +1,116 @@
+{
+  "run": "deterministic",
+  "split": "test",
+  "checkpoint": "D:\\visual_world_model_jepa\\visual_world_model_jepa\\checkpoints\\deterministic\\best_model.pt",
+  "checkpoint_sha256": "accad07a898ccbdb16fc7d4ed5a8f46a8c95dd1918691e21f15567b0d4d6b9dd",
+  "epoch_of_checkpoint": 8,
+  "params": {
+    "trainable": 930144,
+    "encoder": 789920,
+    "predictor": 140224,
+    "total_incl_ema_target": 1720064
+  },
+  "latency": {
+    "batch_1": {
+      "ms_mean": 5.434766002581455,
+      "ms_std": 0.5826052158862608,
+      "warmup": 10,
+      "reps": 50
+    },
+    "batch_32": {
+      "ms_mean": 67.02922399970703,
+      "ms_std": 6.502545510205305,
+      "warmup": 10,
+      "reps": 50
+    },
+    "hardware": "CPU",
+    "rollout_K": 5
+  },
+  "variance_scale_fit_on_val": {},
+  "horizon_metrics": [
+    {
+      "run": "deterministic",
+      "horizon": 1,
+      "n_windows": 4324,
+      "latent_mse": 0.009168683551251888,
+      "latent_mae": 0.045500729233026505,
+      "cosine": 0.9942849278450012,
+      "nmse": 0.010402642976578749,
+      "persistence_mse": 0.16801640391349792,
+      "persistence_nmse": 0.19062874777504143,
+      "nll": NaN,
+      "nll_scaled": NaN,
+      "spearman_unc_err": NaN,
+      "pearson_unc_err": NaN,
+      "var_ratio": NaN,
+      "mean_pred_var": NaN
+    },
+    {
+      "run": "deterministic",
+      "horizon": 3,
+      "n_windows": 4324,
+      "latent_mse": 0.023647276684641838,
+      "latent_mae": 0.07427896559238434,
+      "cosine": 0.9833807945251465,
+      "nmse": 0.026836738025999868,
+      "persistence_mse": 0.6985860466957092,
+      "persistence_nmse": 0.792808870713123,
+      "nll": NaN,
+      "nll_scaled": NaN,
+      "spearman_unc_err": NaN,
+      "pearson_unc_err": NaN,
+      "var_ratio": NaN,
+      "mean_pred_var": NaN
+    },
+    {
+      "run": "deterministic",
+      "horizon": 5,
+      "n_windows": 4324,
+      "latent_mse": 0.06263086944818497,
+      "latent_mae": 0.11481442302465439,
+      "cosine": 0.954761803150177,
+      "nmse": 0.07117173217890448,
+      "persistence_mse": 1.2163363695144653,
+      "persistence_nmse": 1.382206044611333,
+      "nll": NaN,
+      "nll_scaled": NaN,
+      "spearman_unc_err": NaN,
+      "pearson_unc_err": NaN,
+      "var_ratio": NaN,
+      "mean_pred_var": NaN
+    },
+    {
+      "run": "deterministic",
+      "horizon": 10,
+      "n_windows": 4324,
+      "latent_mse": 0.18832233548164368,
+      "latent_mae": 0.21954266726970673,
+      "cosine": 0.8685842752456665,
+      "nmse": 0.21449729068135145,
+      "persistence_mse": 1.6921766996383667,
+      "persistence_nmse": 1.9273726427522992,
+      "nll": NaN,
+      "nll_scaled": NaN,
+      "spearman_unc_err": NaN,
+      "pearson_unc_err": NaN,
+      "var_ratio": NaN,
+      "mean_pred_var": NaN
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+    "torch": "2.15.0+cpu",
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "cuda_available": false,
+    "cuda_version": null,
+    "git_commit": null,
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "pillow": "13.0.0",
+    "matplotlib": "3.11.2"
+  }
+}

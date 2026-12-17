@@ -1,0 +1,3 @@
+base: default.yaml
+run_name: deterministic
+model: {predictor: {probabilistic: false}}

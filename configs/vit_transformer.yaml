@@ -1,0 +1,4 @@
+# Variant B: small ViT + Transformer temporal encoder (E8). Everything else identical to default.
+base: default.yaml
+run_name: vit_tf
+model: {encoder: vit_tf}

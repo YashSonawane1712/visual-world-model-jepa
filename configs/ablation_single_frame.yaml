@@ -1,0 +1,4 @@
+# Optional E6: single-frame context instead of four frames.
+base: default.yaml
+run_name: single_frame
+data: {context_frames: 1}

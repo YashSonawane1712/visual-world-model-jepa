@@ -1,0 +1,343 @@
+{
+  "run_name": "deterministic",
+  "stop_reason": "early_stopping (no val improvement for 3 epochs)",
+  "best_val": 0.025206831581470437,
+  "epochs_completed": 11,
+  "train_seconds": 3806.2973787784576,
+  "device": "cpu",
+  "params": {
+    "trainable": 930144,
+    "encoder": 789920,
+    "predictor": 140224,
+    "total_incl_ema_target": 1720064
+  },
+  "config_hash": "1c86ea87199be24e",
+  "best_checkpoint": "D:\\visual_world_model_jepa\\visual_world_model_jepa\\checkpoints\\deterministic\\best_model.pt",
+  "best_checkpoint_sha256": "accad07a898ccbdb16fc7d4ed5a8f46a8c95dd1918691e21f15567b0d4d6b9dd",
+  "seed": 42,
+  "config": {
+    "run_name": "deterministic",
+    "seed": 42,
+    "paths": {
+      "data_dir": "data",
+      "ckpt_dir": "checkpoints",
+      "log_dir": "logs",
+      "results_dir": "results"
+    },
+    "data": {
+      "n_episodes": 150,
+      "max_steps": 200,
+      "image_size": 64,
+      "interpolation": "area",
+      "split": [
+        0.7,
+        0.15,
+        0.15
+      ],
+      "context_frames": 4,
+      "action_low": -2.0,
+      "action_high": 2.0,
+      "window_stride_train": 1,
+      "window_stride_eval": 1
+    },
+    "model": {
+      "encoder": "cnn_gru",
+      "latent_dim": 128,
+      "frame_dim": 128,
+      "cnn_widths": [
+        32,
+        64,
+        128,
+        128
+      ],
+      "vit": {
+        "patch": 8,
+        "depth": 4,
+        "heads": 4,
+        "width": 128,
+        "mlp_ratio": 2.0
+      },
+      "tf_temporal": {
+        "depth": 2,
+        "heads": 4,
+        "width": 128,
+        "mlp_ratio": 2.0
+      },
+      "ssm_temporal": {
+        "depth": 2,
+        "d_state": 16
+      },
+      "predictor": {
+        "hidden": 256,
+        "num_layers": 2,
+        "action_embed_dim": 32,
+        "use_action": true,
+        "probabilistic": false,
+        "residual": true,
+        "input_norm": true,
+        "logvar_min": -8.0,
+        "logvar_max": 4.0
+      }
+    },
+    "train": {
+      "epochs": 15,
+      "batch_size": 32,
+      "lr": 0.0003,
+      "weight_decay": 0.0001,
+      "horizon_K": 5,
+      "ema_tau": 0.996,
+      "use_var_reg": true,
+      "var_gamma": 1.0,
+      "var_beta": 1.0,
+      "grad_clip": 1.0,
+      "patience": 3,
+      "monitor": "loss_multi",
+      "collapse_std_threshold": 0.001,
+      "max_steps_per_epoch": null,
+      "num_workers": 0,
+      "progress": true,
+      "deterministic_algos": false
+    },
+    "eval": {
+      "horizons": [
+        1,
+        3,
+        5,
+        10
+      ],
+      "max_horizon": 10,
+      "batch_size": 64,
+      "calibration_bins": 10,
+      "noise_sigmas": [
+        0.0,
+        0.02,
+        0.05,
+        0.1
+      ],
+      "brightness": [
+        [
+          0.8,
+          0.0
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          1.0,
+          -0.1
+        ],
+        [
+          1.0,
+          0.1
+        ]
+      ],
+      "blur_sigmas": {
+        "small": 0.5,
+        "medium": 1.0,
+        "strong": 2.0
+      },
+      "probe": {
+        "enabled": true,
+        "alpha": 1.0
+      },
+      "latency": {
+        "batch_sizes": [
+          1,
+          32
+        ],
+        "warmup": 10,
+        "reps": 50
+      }
+    }
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+    "torch": "2.15.0+cpu",
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "cuda_available": false,
+    "cuda_version": null,
+    "git_commit": null,
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "pillow": "13.0.0",
+    "matplotlib": "3.11.2"
+  },
+  "dataset_manifest": {
+    "global_seed": 42,
+    "fractions": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "n_episodes": 150,
+    "counts": {
+      "train": 105,
+      "test": 23,
+      "val": 22
+    },
+    "splits": {
+      "train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13,
+        17,
+        18,
+        20,
+        21,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        33,
+        37,
+        38,
+        39,
+        40,
+        42,
+        43,
+        45,
+        46,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        59,
+        63,
+        65,
+        66,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        98,
+        100,
+        101,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        111,
+        114,
+        116,
+        118,
+        119,
+        120,
+        122,
+        123,
+        124,
+        125,
+        126,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        139,
+        143,
+        144,
+        145,
+        146,
+        148,
+        149
+      ],
+      "val": [
+        9,
+        15,
+        16,
+        23,
+        31,
+        32,
+        44,
+        48,
+        57,
+        60,
+        61,
+        62,
+        99,
+        109,
+        112,
+        115,
+        117,
+        121,
+        127,
+        138,
+        142,
+        147
+      ],
+      "test": [
+        6,
+        14,
+        19,
+        22,
+        30,
+        34,
+        35,
+        36,
+        41,
+        47,
+        49,
+        58,
+        64,
+        67,
+        77,
+        97,
+        102,
+        110,
+        113,
+        136,
+        137,
+        140,
+        141
+      ]
+    },
+    "episode_manifest_sha256": "0f83e9cd117bcc3d73286f14cb8f33c029285e281fc93dddfea5eec05b3e7b0b"
+  }
+}
