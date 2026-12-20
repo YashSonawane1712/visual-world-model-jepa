@@ -8,6 +8,7 @@ from the comparison plots, because their error scale is meaningless (targets are
 """
 import argparse
 import json
+import re
 
 import matplotlib
 matplotlib.use("Agg")
@@ -39,6 +40,8 @@ def main(cfg, main_run: str):
     runs = sorted(d.name for d in met.iterdir() if d.is_dir() and (d / "horizon_metrics.csv").exists()) if met.exists() else []
     if not runs:
         print("No evaluated runs found; run scripts/04_evaluate.py first."); return
+    seed_runs = [r for r in runs if re.search(r"_s\d+$", r)]   # e.g. default_s43: repeats of a configuration
+    runs = [r for r in runs if r not in seed_runs]            # per-run plots show one curve per configuration
     meta = {r: _meta(log, r) for r in runs}
     collapsed = [r for r in runs if meta[r].get("stop", "").startswith("collapsed")]
     shown = [r for r in runs if r not in collapsed]
@@ -166,6 +169,33 @@ def main(cfg, main_run: str):
             plt.axhline(float(const.iloc[0]), ls="--", c="k", label="constant baseline")
         plt.xlabel("horizon"); plt.ylabel("angle MAE (rad)"); plt.legend(); plt.tight_layout()
         plt.savefig(fig_dir / "latent_probe.png", dpi=200); plt.close()
+    # Fig 9 + table: seed variation of the main configuration (seeds = main run + <main>_sNN runs)
+    group = [main_run] + sorted(r for r in seed_runs if r.startswith(main_run + "_s"))
+    if len(group) > 1:
+        seed_of = lambda r: int(r.rsplit("_s", 1)[1]) if r != main_run else int(cfg["seed"])
+        HM = {r: pd.read_csv(met / r / "horizon_metrics.csv").set_index("horizon") for r in group}
+        hz = [h for h in (1, 3, 5, 10) if all(h in HM[r].index for r in group)]
+        cols = ["nmse", "nll", "spearman_unc_err", "var_ratio"]
+        rows = []
+        for r in group:
+            row = {"seed": seed_of(r)}
+            for h in hz:
+                for c in cols:
+                    row[f"{c}@{h}"] = float(HM[r].loc[h, c])
+            rows.append(row)
+        tab = pd.DataFrame(rows)
+        stats = pd.DataFrame([tab.drop(columns="seed").mean().rename("mean"), tab.drop(columns="seed").std(ddof=1).rename("std")]).reset_index().rename(columns={"index": "seed"})
+        pd.concat([tab, stats], ignore_index=True).to_csv(tab_dir / "table_seeds.csv", index=False)
+        fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
+        for k, (col, lab) in enumerate([("nmse", "normalised latent MSE"), ("var_ratio", "variance ratio r_h (ideal 1)")]):
+            vals = np.array([[HM[r].loc[h, col] for h in hz] for r in group])
+            for r, v in zip(group, vals):
+                ax[k].plot(hz, v, marker="o", alpha=.55, label=f"seed {seed_of(r)}")
+            ax[k].errorbar(hz, vals.mean(0), yerr=vals.std(0, ddof=1), color="k", marker="s", capsize=3, lw=1.5, label="mean +- sd")
+            ax[k].set(xlabel="rollout horizon h", ylabel=lab, yscale="log", xticks=hz); ax[k].legend(fontsize=7)
+        ax[1].axhline(1, color="k", ls="--", lw=.8)
+        plt.tight_layout(); plt.savefig(fig_dir / "seed_variation.png", dpi=200); plt.close()
+        print("seed table/figure written for runs:", group)
     print("figures ->", fig_dir, "| tables ->", tab_dir)
 
 

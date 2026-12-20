@@ -53,7 +53,7 @@ It also compares a CNN-GRU backbone with a ViT + Transformer backbone and ablate
 | 🌫️ Observation shifts | Gaussian noise, brightness and blur applied to the context frames (targets stay clean). |
 | 🔬 Linear probe | Checks whether pendulum angle/velocity are linearly readable from the latents. |
 | 🧪 Ablations | No-action, deterministic MSE, K=1 training, no variance regulariser, ViT+Transformer backbone (optional ViT+SSM, single-frame). |
-| ♻️ Reproducible | Seeded data generation, episode-level split, logged configs, environment info and checkpoint hashes. |
+| ♻️ Reproducible | Seeded data generation, episode-level split, logged configs, environment info and checkpoint hashes; the full model is repeated over three seeds with mean ± sd tables and figures. |
 
 ---
 
@@ -117,45 +117,120 @@ No external dataset is needed. Data is **generated reproducibly** from the publi
 
 ## 📊 Results
 
-> All numbers below come from `results/metrics/` and `results/tables/` of the runs in this repository: **single seed (42), held-out test episodes**. No significance claims are made. Latent errors are normalised by the variance of each model's own target latents (`nmse`); absolute latent MSE is not comparable across models.
+> All numbers are generated from `results/metrics/` and `results/tables/` of the runs in this repository (held-out test episodes: 23 episodes, 4,324 windows). The **full model was trained with three seeds (42, 43, 44)**; every other variant, the corruption sweep and the probe-by-condition use **seed 42 only**. A difference between a single-run variant and the full model is treated as meaningful only if it is clearly larger than the full model's seed-to-seed spread. No formal significance tests are made. Latent errors are normalised by the variance of each model's own target latents (`nmse`); absolute latent MSE is not comparable across models.
 
-### Main model (CNN-GRU, probabilistic, K = 5)
+### Full model over three seeds (CNN-GRU, probabilistic, K = 5)
 
-| Horizon | 1 | 3 | 5 | 10 |
-|---|---|---|---|---|
-| Normalised latent MSE | 0.0020 | 0.0085 | 0.0169 | 0.0586 |
-| Persistence baseline (predict `z_t`) @ h=5 | | | 1.228 | |
-| Uncertainty-error Spearman ρ | 0.61 | 0.89 | 0.90 | 0.78 |
-| Variance ratio (ideal ≈ 1) | 0.41 | 0.62 | 0.85 | 1.79 |
+| Seed | nMSE@5 | nMSE@10 | NLL@10 | ρ@1 | ρ@5 | r@1 | r@5 | r@10 |
+|---|---|---|---|---|---|---|---|---|
+| 42 | 0.0169 | 0.0586 | -2.14 | 0.61 | 0.90 | 0.41 | 0.85 | 1.79 |
+| 43 | 0.0246 | 0.0762 | -1.99 | 0.81 | 0.86 | 0.37 | 0.88 | 2.01 |
+| 44 | 0.0292 | 0.0969 | -2.09 | 0.90 | 0.96 | 0.30 | 0.90 | 2.13 |
+| **mean ± sd** | **0.0236 ± 0.0062** | **0.0773 ± 0.0192** | **-2.07 ± 0.08** | 0.77 ± 0.15 | 0.91 ± 0.05 | 0.36 ± 0.05 | 0.88 ± 0.02 | 1.98 ± 0.17 |
 
-Probe angle error from predicted latents at horizon 5: **0.048 rad**, against ≈1.16 rad for a constant guess.
+`nMSE` = normalised latent MSE, `ρ` = Spearman correlation between predicted variance and error, `r` = variance ratio (ideal 1; above 1 means overconfident), `sd` = sample standard deviation over the three seeds. The persistence baseline ("the latent does not change") scores nMSE 1.23 at h = 5 on seed 42 (1.13 on average over the seeds; it depends on each model's own latent space). The full per-seed table for all horizons is in `results/tables/table_seeds.csv`.
 
-### Ablations and backbone comparison (horizon 5, test split)
+### Ablations and backbone comparison (test split)
 
-| Model | nmse@5 | nmse@10 | NLL@5 | ρ@5 | Probe angle MAE@5 (rad) | Trainable params |
+| Model | nMSE@5 | nMSE@10 | NLL@5 | ρ@5 | Probe angle MAE@5 (rad) | Trainable params |
 |---|---|---|---|---|---|---|
-| **default** (CNN-GRU, probabilistic, K=5) | 0.0169 | 0.0586 | -2.958 | 0.90 | 0.048 | 963,040 |
-| no_action | 0.0311 | 0.1693 | -2.308 | 0.67 | 0.081 | 954,784 |
+| **Full model, 3-seed mean ± sd** | **0.0236 ± 0.0062** | **0.0773 ± 0.0192** | -3.00 ± 0.07 | 0.91 ± 0.05 | 0.053 ± 0.011 | 963,040 |
+| Full model, seed 42 | 0.0169 | 0.0586 | -2.96 | 0.90 | 0.048 | 963,040 |
+| no_action | 0.0311 | 0.1693 | -2.31 | 0.67 | 0.081 | 954,784 |
 | deterministic (MSE) | 0.0712 | 0.2145 | n/a | n/a | 0.745 | 930,144 |
-| one_step (K=1) | 0.0159 | 0.0947 | +0.823 | 0.71 | 0.037 | 963,040 |
-| vit_tf (ViT + Transformer) | 0.0920 | 0.2928 | -1.965 | 0.86 | 0.192 | 1,002,176 |
+| one_step (K=1) | 0.0159 | 0.0947 | +0.82 | 0.71 | 0.036 | 963,040 |
+| vit_tf (ViT + Transformer) | 0.0920 | 0.2928 | -1.97 | 0.86 | 0.192 | 1,002,176 |
 | no_var_reg | **collapsed** (latent std ≈ 1e-3; error values are not meaningful) | | | | | 963,040 |
 
-**Reading the table.** Torque conditioning helps most at longer horizons; multi-step training improves long-horizon error and calibration, but not short-horizon error; removing the variance regulariser caused latent collapse; the ViT+Transformer had not converged within the same 15-epoch budget, so it should not be read as worse in general.
+**Reading the table.** The deterministic and ViT variants are clearly worse than the full model on accuracy. Removing the torque (`no_action`) is within the seed spread at h = 5 but clearly worse at h = 10 (0.1693 against 0.0773 ± 0.0192, about 2.2 times larger). The one-step model is **not distinguishable from the full model on accuracy**; its problem is calibration (see below). Removing the variance regulariser caused latent collapse. The ViT had not converged within the same 15-epoch budget (its validation loss was still falling), so it should not be read as worse in general. The optional ViT+SSM backbone is implemented and unit-tested but was **not trained** for this study.
 
-### Robustness (context frames corrupted, clean targets)
+### Calibration of the ablations (horizons 5 and 10, seed 42)
 
-Gaussian noise degrades both error and uncertainty ranking (at σ = 0.10, horizon-5 normalised error roughly doubles and the uncertainty-error correlation falls from ≈0.90 to ≈0.47). Brightness changes and blur had little effect in the tested ranges.
+| Model | r@5 | r@10 | NLL@10 | NLL@10 after validation rescaling | ρ@10 |
+|---|---|---|---|---|---|
+| Full model, seed 42 | 0.85 | 1.79 | -2.14 | -2.24 | 0.78 |
+| no_action | 1.26 | 13.94 | +4.44 | -0.70 | 0.42 |
+| one_step | 9.40 | 83.48 | +37.86 | -1.16 | 0.59 |
+| vit_tf | 1.15 | 4.85 | +0.28 | -0.85 | 0.76 |
+
+The variance ratio of the full model is stable across seeds (see the seed table above: 0.36, 0.88 and 1.98 at h = 1, 5, 10), whereas the one-step model is severely overconfident at h = 10 (r = 83). A scalar variance rescaling fitted on the validation split repairs the NLL of the one-step model (+37.86 to -1.16) but cannot repair its ranking (ρ@10 stays at 0.59).
+
+### Training budget and cost (laptop CPU)
+
+| Run | Epochs | Stopped by | Training time (min) | Latency, batch 1 (ms) |
+|---|---|---|---|---|
+| Full model, seed 42 | 15 | 15-epoch budget | 66 | 6.1 |
+| Full model, seed 43 | 15 | 15-epoch budget | 87 | 5.4 |
+| Full model, seed 44 | 15 | 15-epoch budget | 66 | 5.7 |
+| no_action | 15 | 15-epoch budget | 67 | 5.3 |
+| deterministic | 11 | early stop | 63 | 5.4 |
+| one_step | 15 | 15-epoch budget | 53 | 10.5 |
+| vit_tf | 15 | 15-epoch budget | 205 | 9.4 |
+| no_var_reg | 3 | collapse guard | 13 | 5.3 |
+
+Latency was measured for encoding four frames plus a five-step rollout. Identical architectures measured between 5.3 and 10.5 ms, so latency on this shared laptop CPU is too noisy for fine comparisons; training time is the more reliable cost indicator (the ViT needed about three times as long as the CNN-GRU).
 
 ### Figures
 
-| | |
-|---|---|
-| ![horizon](results/figures/horizon_error.png) | ![calibration](results/figures/uncertainty_calibration.png) |
-| ![noise](results/figures/robustness_noise.png) | ![ablation](results/figures/ablation_comparison.png) |
-| ![probe](results/figures/latent_probe.png) | ![training](results/figures/training_curves.png) |
+All figures are generated by `python scripts/06_make_figures.py` from the saved metric files.
 
-A small validation-only sweep of the variance-floor coefficient (γ ∈ {0.25, 0.5, 1.0}, 5 epochs each) selected γ = 1.0 by normalised validation error; raw loss was *not* used for selection because it is not comparable across latent scales.
+**1. Sample frames** — `results/figures/sample_frames.png`
+
+![sample frames](results/figures/sample_frames.png)
+
+Four consecutive 64×64 renders (the model's context window) followed by future frames, with the torque applied after each frame. The pendulum is a thin red rod, so the model sees motion only through small pixel changes across the four frames.
+
+**2. Training curves** — `results/figures/training_curves.png`
+
+![training curves](results/figures/training_curves.png)
+
+Validation (solid) and training (dashed) loss per epoch, with probabilistic models (Gaussian NLL) and the deterministic model (MSE) in separate panels because their losses are on different scales (the extra seeds are summarised in figure 5). Models trained for 15 epochs except `deterministic` (early stop, best epoch 8) and `no_var_reg` (collapse guard, epoch 3). The collapsed run has the lowest loss, which is misleading: constant latents are easy to predict.
+
+**3. Error against rollout horizon** — `results/figures/horizon_error.png`
+
+![horizon error](results/figures/horizon_error.png)
+
+Normalised latent error (left) and raw latent MSE (right) for rollouts of 1, 3, 5 and 10 steps on seed 42; the dashed line is the persistence baseline. Error grows smoothly with horizon for every model, and the learned dynamics are about two orders of magnitude better than persistence at h = 5 (0.0169 against 1.23).
+
+**4. Uncertainty calibration (reliability diagram)** — `results/figures/uncertainty_calibration.png`
+
+![calibration](results/figures/uncertainty_calibration.png)
+
+Windows are binned by predicted variance and compared with the actual squared error; points on the dashed diagonal mean perfect calibration. The full model (seed 42) is close to the diagonal at h = 3 and mostly at h = 5, cautious at h = 1 (below the line) and mildly overconfident at h = 10 (above it).
+
+**5. Seed-to-seed variation** — `results/figures/seed_variation.png` (new)
+
+![seed variation](results/figures/seed_variation.png)
+
+Normalised error (left) and variance ratio (right) for the full model on seeds 42, 43 and 44, with mean ± sample standard deviation. The error varies by a factor of about 1.7 between seeds at h = 5 (0.017 to 0.029), while the variance-ratio pattern is stable. This spread is the yardstick for judging the single-run ablations.
+
+**6. Ablation comparison** — `results/figures/ablation_comparison.png`
+
+![ablation comparison](results/figures/ablation_comparison.png)
+
+Normalised error at h = 5 for each variant that did not collapse. The full-model bar is the three-seed mean with a ±1 sample-sd error bar (the dashed persistence line is also the three-seed mean, 1.13); all other bars are single runs. Deterministic and ViT bars sit well above the full model, whereas `no_action` and `one_step` fall within its seed spread at this horizon.
+
+**7. Physical probe** — `results/figures/latent_probe.png`
+
+![latent probe](results/figures/latent_probe.png)
+
+A ridge probe fitted on training-episode latents predicts pendulum angle on held-out episodes (seed 42 shown). On the target latents the angle error is 0.0043 ± 0.0011 rad over the three seeds (about 0.25°); on predicted latents it grows from 0.015 rad at h = 1 to 0.103 rad at h = 10 (0.103 to 0.145 across the seeds), against about 1.16 rad for a constant guess. Angular velocity read from predicted latents is much less stable between seeds (h = 10: 0.99, 2.98 and 0.72 rad/s for seeds 42, 43, 44; constant guess 3.18), so only the angle result should be treated as robust.
+
+**8. Robustness to pixel noise** — `results/figures/robustness_noise.png`
+
+![noise](results/figures/robustness_noise.png)
+
+Gaussian noise is added to the observed context frames only (targets stay clean; seed 42). At σ = 0.10 the five-step error roughly doubles (0.0169 to 0.0357) and the rank correlation between predicted variance and error falls from 0.90 to 0.47. Accuracy degrades moderately but calibration much more (variance ratio 6.6 at h = 5).
+
+**9. Robustness to brightness and blur** — `results/figures/robustness_brightness.png`, `results/figures/robustness_blur.png`
+
+![brightness](results/figures/robustness_brightness.png) ![blur](results/figures/robustness_blur.png)
+
+Brightness gain/offset changes and blur up to σ = 1 leave the five-step error within about 3% of the clean value. Strong blur (σ = 2) raises it by about 5% at h = 5 and 9% at h = 10. The pendulum pose is a coarse, high-contrast feature that survives these shifts.
+
+### Variance-floor sweep
+
+A validation-only sweep of the variance-floor level γ ∈ {0.25, 0.5, 1.0} (5 epochs each; results in `results/sweep/`, logs in `logs/gamma_*`) selected γ = 1.0 by normalised validation error (0.077 against 0.213 for γ = 0.5 and 0.097 for γ = 0.25). Raw loss was **not** used for selection because it is not comparable across latent scales: γ = 0.25 has the lowest loss but a latent standard deviation of only 0.08.
 
 ---
 
@@ -219,7 +294,8 @@ python scripts/02_validate_data.py --config configs/default.yaml    # shapes, ra
 python scripts/03_train.py --config configs/default.yaml            # main model (about 1 h on a laptop CPU)
 python scripts/04_evaluate.py --checkpoint checkpoints/best_model.pt
 python scripts/05_run_ablations.py --config configs/default.yaml --skip-existing
-python scripts/06_make_figures.py
+python scripts/05_run_ablations.py --config configs/default.yaml --only default --seeds 43 44 --no-robustness --skip-existing   # extra seeds of the full model
+python scripts/06_make_figures.py                              # figures + results/tables/table_seeds.csv + seed_variation.png
 ```
 More commands (resume, single variants, seeds): [`docs/RUN_COMMANDS.md`](docs/RUN_COMMANDS.md).
 Trained weights are not stored in Git; regenerate them with the commands above (seeded).
@@ -235,7 +311,7 @@ Trained weights are not stored in Git; regenerate them with the commands above (
 ## ⚠️ Limitations and Research Integrity
 
 * Single simple simulator, random-torque behaviour policy, synthetic corruptions only, no planning or control.
-* Single seed for all reported comparisons; differences are descriptive, not statistically tested.
+* The full model is repeated over three seeds; all other variants, the corruption sweep and the per-condition probe use one seed (42). Differences are descriptive, not statistically tested, and differences smaller than the full model's seed spread (for example between the full and one-step models at h ≤ 5) cannot be resolved.
 * The Gaussian head estimates conditional (aleatoric-style) variance, **not** epistemic uncertainty.
 * Latent errors are model-specific; compare normalised error, the persistence baseline and the physical probe instead of raw latent MSE.
 * ViT+Transformer and deterministic baselines differ in parameter count (see table); the ViT was not trained to convergence.
@@ -246,7 +322,8 @@ Trained weights are not stored in Git; regenerate them with the commands above (
 
 ## 🗺️ Future Improvements
 
-- [ ] Repeat key comparisons over three or more seeds.
+- [ ] Extend the multi-seed repetitions to all variants and to the corruption sweep.
+- [ ] Train the optional ViT+SSM backbone (implemented and unit-tested, not trained here).
 - [ ] Train the ViT backbone to convergence for a fair backbone comparison.
 - [ ] Add ensembles or a last-layer Laplace approximation for epistemic uncertainty.
 - [ ] Extend to more environments (e.g. DeepMind Control Suite) and real action-conditioned video.

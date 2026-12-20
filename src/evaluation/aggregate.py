@@ -50,6 +50,6 @@ def aggregate_runs(results_dir: Path, run_names: list[str] | None = None) -> pd.
     df = pd.DataFrame(rows)
     num = df.select_dtypes(include=[np.number]).columns
     g = df.groupby("group")
-    mean, std, cnt = g[num].mean(), g[num].std(ddof=0), g.size().rename("n_seeds")
+    mean, std, cnt = g[num].mean(), g[num].std(ddof=1).fillna(0.0), g.size().rename("n_seeds")  # sample std; 0 for single runs
     out = mean.add_suffix("_mean").join(std.add_suffix("_std")).join(cnt)
     return out.reset_index()

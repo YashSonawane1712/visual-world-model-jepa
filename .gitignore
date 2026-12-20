@@ -16,3 +16,5 @@ data_*/
 checkpoints_smoke/
 logs_smoke/
 results_smoke/
+
+*.zip
